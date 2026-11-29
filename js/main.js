@@ -9,6 +9,8 @@ import {
   renderStatsTables,
 } from './statistics.js';
 import { createHotspotMap } from './map.js';
+import { initEmissions } from './emissions.js';
+import { initRegulations } from './regulations.js';
 import {
   byId,
   installIcons,
@@ -39,6 +41,21 @@ const views = {
     'Dataset pengamatan',
     'Periksa sumber, atribut, dan baris pengamatan yang sesuai dengan filter.',
   ],
+  emisi: [
+    'Data emisi',
+    'Data emisi CO₂',
+    'Pantau estimasi emisi karbon dioksida (CO₂) karhutla per provinsi tahun 2018–2026.',
+  ],
+  'peta-tematik': [
+    'Peta tematik',
+    'Peta tematik & mitigasi',
+    'Visualisasi kartografi hasil analisis spasial kerawanan karhutla dan zona prioritas penanganan.',
+  ],
+  peraturan: [
+    'Peraturan perundangan',
+    'Peraturan perundangan',
+    'Kumpulan regulasi, undang-undang, dan keputusan terkait pengendalian kebakaran hutan dan lahan.',
+  ],
   panduan: [
     'Panduan',
     'Panduan penggunaan',
@@ -61,6 +78,7 @@ let imported = false;
 let fitNewDataset = false;
 const dialog = byId('import-dialog');
 const smallScreen = matchMedia('(max-width: 700px)');
+const intensityFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
 
 function script(src) {
   return new Promise((resolve, reject) => {
@@ -96,7 +114,36 @@ function readFilters() {
     dateFrom: byId('date-from').value,
     dateTo: byId('date-to').value,
     query: byId('region-query').value,
+    minFrp: Number(byId('frp-min').value) || '',
+    minBrightness: Number(byId('brightness-min').value) || '',
   };
+}
+
+function updateIntensityControls(options) {
+  for (const [id, max] of [
+    ['frp-min', options.maxFrp],
+    ['brightness-min', options.maxBrightness],
+  ]) {
+    const input = byId(id);
+    input.max = String(max);
+    input.disabled = max <= 0;
+  }
+  updateIntensityLabels();
+}
+
+function updateIntensityLabels() {
+  for (const [id, outputId, unit] of [
+    ['frp-min', 'frp-min-value', 'MW'],
+    ['brightness-min', 'brightness-min-value', 'K'],
+  ]) {
+    const input = byId(id);
+    const value = Number(input.value);
+    byId(outputId).textContent = input.disabled
+      ? 'Tidak tersedia'
+      : value > 0
+        ? '≥ ' + intensityFormat.format(value) + ' ' + unit
+        : 'Semua';
+  }
 }
 
 function updateDates() {
@@ -115,7 +162,10 @@ function updateDates() {
 function clearControls() {
   for (const id of ['province', 'satellite', 'confidence', 'date-from', 'date-to', 'region-query'])
     byId(id).value = '';
+  byId('frp-min').value = '0';
+  byId('brightness-min').value = '0';
   updateDates();
+  updateIntensityLabels();
 }
 
 function setMapMessage() {
@@ -128,8 +178,8 @@ function setMapMessage() {
         ? 'Impor CSV atau GeoJSON untuk menampilkan titik panas.'
         : !filtered.length
           ? 'Tidak ada deteksi yang sesuai. Ubah atau reset filter.'
-          : !byId('show-hotspots').checked
-            ? 'Layer titik panas disembunyikan.'
+          : !byId('show-hotspots').checked && !byId('show-heatmap').checked
+            ? 'Layer titik panas dan heatmap disembunyikan.'
             : '');
   empty.textContent = text;
   empty.hidden = !text;
@@ -194,6 +244,7 @@ async function ensureMap() {
       .then((instance) => {
         map = instance;
         map.setRows(filtered);
+        map.setHeatmapVisible(byId('show-heatmap').checked);
         return map;
       })
       .catch((error) => {
@@ -223,6 +274,7 @@ function assignDataset(next, fromFile) {
     byId(id).min = options.minDate;
     byId(id).max = options.maxDate;
   }
+  updateIntensityControls(options);
   clearControls();
   const attribution = fromFile ? (dataset.isDemo ? 'DATA DEMO' : 'Impor lokal') : dataset.source;
   byId('map-source').textContent = attribution;
@@ -318,18 +370,43 @@ function navigate() {
   byId('page-title').textContent = title;
   byId('page-subtitle').textContent = subtitle;
   byId('crumb').textContent = crumb;
+  const sectionLabel = view === 'peraturan' || view === 'panduan' ? 'Informasi' : 'Ruang kerja';
+  document.querySelector('.breadcrumbs span').textContent = sectionLabel;
   document.title = title + ' · Karhutla GIS Indonesia';
   document.querySelectorAll('[data-view]').forEach((link) => {
     link.setAttribute('aria-label', views[link.dataset.view][0]);
     if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  for (const id of ['metrics', 'filters', 'heading-actions']) byId(id).hidden = view === 'panduan';
+  for (const id of ['metrics', 'filters', 'heading-actions'])
+    byId(id).hidden = view === 'panduan' || view === 'emisi' || view === 'peraturan' || view === 'peta-tematik';
   byId('records').hidden = view !== 'dashboard' && view !== 'dataset';
   byId('all-records').hidden = view === 'dataset';
   setNav(false);
   if (view !== 'dashboard' && byId('map-panel').classList.contains('expanded')) expandMap(false);
   if (view === 'statistik') renderAnalysis();
+  if (view === 'emisi') {
+    void initEmissions();
+    byId('foot-note-text').textContent =
+      'Nilai emisi merupakan estimasi akumulasi karbon dioksida (CO₂) akibat kebakaran hutan dan lahan.';
+    byId('source-foot').textContent = 'Sumber data: SIPONGI KEMENHUT · Emisi CO₂ Karhutla (2018–2026)';
+  } else if (view === 'peta-tematik') {
+    byId('foot-note-text').textContent =
+      'Peta tematik disusun menggunakan QGIS melalui analisis kepadatan titik panas dan buffer radius 16 km titik api ekstrem (>87°C).';
+    byId('source-foot').textContent = 'Sumber data: NASA FIRMS, KLHK, & BIG (2026)';
+  } else if (view === 'peraturan') {
+    initRegulations();
+    byId('foot-note-text').textContent =
+      'Dokumen regulasi bersumber dari arsip peraturan perundangan pengendalian karhutla nasional.';
+    byId('source-foot').textContent = 'Sumber data: SIPONGI KEMENHUT · Peraturan Perundangan';
+  } else {
+    byId('foot-note-text').textContent =
+      'Hotspot mengindikasikan anomali panas. Konfirmasi kebakaran memerlukan verifikasi lapangan.';
+    if (dataset.label) {
+      const attribution = imported ? (dataset.isDemo ? 'DATA DEMO' : 'Impor lokal') : dataset.source;
+      byId('source-foot').textContent = 'Sumber data: ' + attribution + ' · ' + dataset.label;
+    }
+  }
   page = 0;
   renderPage();
   window.scrollTo(0, 0);
@@ -342,6 +419,7 @@ function wireControls() {
     byId('main').focus();
   });
   wirePopover(byId('date-button'), byId('date-panel'));
+  wirePopover(byId('intensity-button'), byId('intensity-panel'));
   wirePopover(byId('layer-button'), byId('layer-panel'));
   byId('mobile-menu').onclick = () => setNav(!byId('sidebar').classList.contains('open'));
   byId('nav-scrim').onclick = () => {
@@ -364,6 +442,19 @@ function wireControls() {
   byId('region-query').oninput = () => {
     clearTimeout(filterTimer);
     filterTimer = setTimeout(apply, 130);
+  };
+  for (const id of ['frp-min', 'brightness-min']) {
+    byId(id).oninput = () => {
+      updateIntensityLabels();
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(apply, 130);
+    };
+  }
+  byId('clear-intensity').onclick = () => {
+    byId('frp-min').value = '0';
+    byId('brightness-min').value = '0';
+    updateIntensityLabels();
+    apply();
   };
   for (const id of ['date-from', 'date-to']) {
     byId(id).onchange = () => {
@@ -449,6 +540,9 @@ function wireControls() {
     }
   });
   byId('show-hotspots').onchange = (event) => map?.setHotspotsVisible(event.target.checked);
+  byId('show-heatmap').onchange = (event) => map?.setHeatmapVisible(event.target.checked);
+  byId('show-vulnerability').onchange = (event) => map?.setVulnerabilityVisible(event.target.checked);
+  byId('show-buffer').onchange = (event) => map?.setBufferVisible(event.target.checked);
   for (const input of document.querySelectorAll('input[name=basemap]'))
     input.onchange = () => {
       map?.setBasemap(input.value);
@@ -477,6 +571,7 @@ const mapReady = dependency('leaflet.js', 'leaflet@1.9.4/dist/leaflet.js')
   .then(() =>
     dependency('leaflet.markercluster.js', 'leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'),
   )
+  .then(() => dependency('leaflet-heat.js', 'leaflet.heat@0.2.0/dist/leaflet-heat.js'))
   .then(() => {
     librariesReady = true;
     return ensureMap();

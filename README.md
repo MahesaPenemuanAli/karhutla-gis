@@ -22,9 +22,9 @@ Hotspot menandai anomali panas pada piksel satelit. Konfirmasi kebakaran membutu
 
 | Kebutuhan fungsional | Komponen yang melayani |
 |---|---|
-| Memetakan pengamatan nasional, menjelajahi titik, membaca atribut | Peta Leaflet, klaster, popup, legenda dan atribusi |
+| Memetakan pengamatan nasional, menjelajahi titik, membaca atribut | Peta Leaflet, klaster, heatmap kepadatan, popup, legenda dan atribusi |
 | Membaca CSV/GeoJSON lokal, memeriksa input, mengenali provinsi | Dialog impor, PapaParse, validasi, pencocokan titik dengan poligon |
-| Memilih provinsi, tanggal UTC, confidence, satelit dan kata pencarian wilayah | Panel filter dengan rentang inklusif, pencarian provinsi/kabupaten/kota menurut atribut, dan reset |
+| Memilih provinsi, tanggal UTC, confidence, satelit, intensitas dan kata pencarian wilayah | Panel filter dengan rentang inklusif, ambang minimum FRP/suhu kecerahan, pencarian wilayah, dan reset |
 | Menjawab pertanyaan persebaran dan perubahan waktu | Ringkasan, grafik tren, peringkat provinsi, serta tabel detail |
 | Mengukur jarak, mencari lokasi pengguna dan kembali ke cakupan data/nasional | Alat peta dan permintaan izin lokasi dari browser |
 | Meninjau, membagikan dan memulihkan hasil | Tabel berpaginasi, ekspor CSV hasil filter, dan pemulihan arsip awal |
@@ -42,16 +42,18 @@ Hotspot menandai anomali panas pada piksel satelit. Konfirmasi kebakaran membutu
 | [index.html](./index.html), [assets/css/style.css](./assets/css/style.css) | Struktur HTML5, label kontrol, dialog, navigasi, tampilan responsif dan fokus keyboard |
 | [js/main.js](./js/main.js) | Memuat library, menyimpan dataset aktif, mengelola impor dan menghubungkan kontrol ke semua tampilan |
 | [js/data.js](./js/data.js) | Membaca CSV/GeoJSON, memvalidasi waktu/angka/posisi, menentukan provinsi dan mengekspor CSV |
-| [js/map.js](./js/map.js) | Inisialisasi Leaflet, basemap, marker cluster, popup, pengukuran jarak dan lokasi pengguna |
+| [js/map.js](./js/map.js) | Inisialisasi Leaflet, basemap, marker cluster, heatmap, popup, pengukuran jarak dan lokasi pengguna |
 | [js/filters.js](./js/filters.js) | Pilihan filter, pencarian wilayah dan pemilihan rekaman |
 | [js/statistics.js](./js/statistics.js) | Agregasi tanggal/provinsi, grafik SVG dan tabel angka |
 | [js/ui.js](./js/ui.js) | Notifikasi, pilihan form, ikon, tabel pengamatan dan paginasi |
 | [data/](./data/) | Arsip CSV awal, batas provinsi GeoJSON, kamus atribut dan riwayat sumber |
 | [assets/map/](./assets/map/), [assets/vendor/](./assets/vendor/) | Geometri, relief, gaya atlas, salinan library, font dan lisensi |
 
-Pada **Dashboard**, tarik peta atau gunakan tombol zoom. Klik klaster untuk menelusuri anggotanya, lalu pilih satu marker untuk melihat waktu UTC, koordinat, satelit, confidence dan atribut lain yang tersedia. Angka pada klaster adalah jumlah pengamatan berdekatan pada zoom tersebut. **Lapisan** menyediakan Atlas lokal, OpenStreetMap, Esri World Imagery dan sakelar hotspot.
+Pada **Dashboard**, tarik peta, gunakan tombol zoom, atau gulir roda mouse saat kursor berada di atas peta untuk memperbesar dan memperkecil. Klik klaster untuk menelusuri anggotanya, lalu pilih satu marker untuk melihat waktu UTC, koordinat, satelit, confidence dan atribut lain yang tersedia. Angka pada klaster adalah jumlah pengamatan berdekatan pada zoom tersebut. **Lapisan** menyediakan Atlas lokal, OpenStreetMap, Esri World Imagery, titik panas, heatmap kepadatan, dan layer tematik lainnya. Heatmap merangkum kepadatan deteksi pada peta dan mengikuti filter aktif; aktifkan **Heatmap kepadatan** di **Lapisan** tanpa perlu memperbesar klaster satu per satu.
 
 Gabungkan filter, kemudian buka **Analisis statistik** untuk tabel lengkapnya. Grafik ringkas provinsi menampilkan maksimal lima wilayah, sedangkan halaman analisis menampilkan maksimal sepuluh pada grafik dan semua hasil pada tabel. Tanggal dalam grafik menggunakan UTC. Untuk rentang panjang, grafik mengelompokkan hari menjadi interval, sementara tabel mempertahankan rincian tanggal. Nol deteksi berarti tidak ada baris yang cocok dalam berkas.
+
+Gunakan **Intensitas** untuk menetapkan nilai minimum FRP (MW) dan suhu kecerahan (K). Slider mengikuti nilai maksimum dataset aktif; pengamatan yang tidak memiliki nilai FRP atau suhu hanya dikecualikan saat ambang untuk atribut tersebut diterapkan. Filter ini berlaku serentak pada peta, ringkasan, tabel, dan ekspor.
 
 Gunakan penggaris dan pilih dua titik untuk memperoleh jarak lingkaran besar dengan `map.distance` di Leaflet. Hasil menampilkan meter atau kilometer. Dengan keyboard, fokuskan peta, geser pusat peta dengan panah dan tekan Enter pada masing-masing titik. **Lokasi saya** menampilkan posisi dan lingkaran akurasi setelah izin diberikan melalui HTTPS atau localhost. Gunakan kontrol cakupan hasil atau cakupan Indonesia untuk mengatur kembali tampilan.
 
@@ -105,7 +107,7 @@ Untuk latihan sintetis, tambahkan `data_status` bernilai **DATA DEMO** pada seti
 3. Pantau proses Pages pada tab **Actions**. Setelah selesai, buka alamat yang ditampilkan di **Settings → Pages**. Jalur relatif membuat aset dan modul tetap dapat dimuat dari subfolder proyek.
 4. Jika halaman tampil tanpa peta atau data, periksa permintaan 404 pada panel Network browser. Pastikan kapitalisasi nama file sama dan direktori data beserta aset lokal ikut terunggah. [Panduan resmi GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-**Dependensi.** Leaflet 1.9.4, Leaflet.markercluster 1.5.3 dan PapaParse 5.5.3 memiliki versi terkunci. Pada host `.github.io`, JavaScript dimuat dari jsDelivr dan memakai salinan `assets/vendor/` bila permintaan gagal. Live Server, localhost dan host lain memakai salinan lokal. CSS, font DM Sans, ikon Lucide, atlas dan arsip disertakan dalam proyek. Statistik dirender menggunakan SVG dan tabel HTML. [Lisensi library, font dan ikon](./assets/vendor/)
+**Dependensi.** Leaflet 1.9.4, Leaflet.markercluster 1.5.3, leaflet.heat 0.2.0 dan PapaParse 5.5.3 memiliki versi terkunci. Pada host `.github.io`, JavaScript dimuat dari jsDelivr dan memakai salinan `assets/vendor/` bila permintaan gagal. Live Server, localhost dan host lain memakai salinan lokal. CSS, font DM Sans, ikon Lucide, atlas dan arsip disertakan dalam proyek. Statistik dirender menggunakan SVG dan tabel HTML. [Lisensi library, font dan ikon](./assets/vendor/)
 
 **Peta dasar.** Atlas lokal menggunakan geometri dan relief Natural Earth (domain publik). Batas 38 provinsi berasal dari *Indonesia GeoJSON & TopoJSON Maps* oleh Deny Herianto dan kontributor (CC BY 4.0). OpenStreetMap menampilkan kredit © OpenStreetMap contributors. Esri World Imagery menampilkan kredit penyedia citra di kontrol atribusi. Kedua peta ubin memerlukan akses internet. [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) · [Batas dan lisensinya](./data/README.md) · [OpenStreetMap](https://www.openstreetmap.org/copyright) · [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9)
 
@@ -116,7 +118,7 @@ Untuk latihan sintetis, tambahkan `data_status` bernilai **DATA DEMO** pada seti
 | 1. Tema dan tujuan | Masalah spasial, pengguna, tujuan dan hubungan dengan SDG dijelaskan pada tahap 1 |
 | 2. Data spasial | CSV sumber nyata, GeoJSON batas, impor kedua format, dokumentasi asal dan unit atribut |
 | 3. Inisialisasi Leaflet | Pusat awal −2,5° dan 118°, zoom awal 4, kemudian cakupan Indonesia disesuaikan dengan ukuran panel |
-| 4. Layer control | Tiga basemap dan sakelar layer hotspot tersedia pada kontrol lapisan |
+| 4. Layer control | Tiga basemap, sakelar titik panas, heatmap kepadatan, dan layer tematik tersedia pada kontrol lapisan |
 | 5. Marker dan popup | Koordinat setiap rekaman terikat ke marker dengan rincian pengamatan dan sumber |
 | 6. Legenda dan atribusi | Legenda titik/klaster, periode, sumber data serta kredit basemap terlihat di dashboard |
 | 7. Interaksi tambahan | Filter kombinasi, geolocation, pengukuran, zoom ke hasil dan ke Indonesia, serta ekspor |

@@ -582,7 +582,8 @@ main {
   min-width: 0;
 }
 .filter-select,
-.date-wrap {
+.date-wrap,
+.intensity-wrap {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -613,6 +614,10 @@ main {
 .date-wrap {
   position: relative;
   flex: 1.14 1 0;
+}
+.intensity-wrap {
+  position: relative;
+  flex: 1 1 0;
 }
 .filter-date {
   width: 100%;
@@ -653,7 +658,12 @@ main {
   padding: 14px;
   width: 245px;
 }
+.intensity-panel {
+  padding: 14px;
+  width: 270px;
+}
 .date-panel h3,
+.intensity-panel h3,
 .layer-panel legend {
   font-size: 13px;
   font-weight: 700;
@@ -673,6 +683,29 @@ main {
   padding: 5px 8px;
   color: var(--ink);
   min-height: 34px;
+}
+.intensity-panel label {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.intensity-panel label span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+}
+.intensity-panel output {
+  color: var(--muted);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.intensity-panel input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: #bb481a;
 }
 .text-button {
   color: #a7441d;
@@ -932,6 +965,12 @@ main {
   box-shadow: none;
   border: 3px solid #ffc49f;
   background: #d65523;
+}
+.heatmap-key {
+  width: 22px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #2563eb, #22c55e, #facc15, #ef4444);
 }
 .map-legend .crs {
   margin-left: auto;
@@ -1551,7 +1590,8 @@ body.lock-scroll {
     flex: auto;
   }
   .filter-select,
-  .date-wrap {
+  .date-wrap,
+  .intensity-wrap {
     flex: 1 1 40%;
   }
   .filter-select > .icon:first-child,

@@ -37,9 +37,12 @@
             ><i data-icon="chart-no-axes-column-increasing"></i><span>Analisis statistik</span></a
           >
           <a href="#dataset" data-view="dataset"><i data-icon="database"></i><span>Dataset</span></a>
+          <a href="#emisi" data-view="emisi"><i data-icon="flame"></i><span>Data emisi</span></a>
+          <a href="#peta-tematik" data-view="peta-tematik"><i data-icon="map"></i><span>Peta tematik</span></a>
         </nav>
         <div class="nav-caption second-caption">Informasi</div>
         <nav class="nav-list" aria-label="Informasi">
+          <a href="#peraturan" data-view="peraturan"><i data-icon="file-up"></i><span>Peraturan perundangan</span></a>
           <a href="#panduan" data-view="panduan"><i data-icon="book-open"></i><span>Panduan</span></a>
         </nav>
       </div>
@@ -165,6 +168,29 @@
                 ><button type="button" id="clear-dates" class="text-button">Hapus rentang</button>
               </div>
             </div>
+            <div class="intensity-wrap">
+              <button
+                type="button"
+                class="filter-date"
+                id="intensity-button"
+                aria-expanded="false"
+                aria-controls="intensity-panel"
+              >
+                <i data-icon="activity"></i><span>Intensitas</span><i data-icon="chevron-down"></i>
+              </button>
+              <div id="intensity-panel" class="popover intensity-panel" hidden>
+                <h3>Intensitas deteksi minimum</h3>
+                <label>
+                  <span>FRP (MW) <output id="frp-min-value">Semua</output></span>
+                  <input id="frp-min" type="range" min="0" max="0" step="0.1" value="0" aria-label="Minimal FRP dalam megawatt" />
+                </label>
+                <label>
+                  <span>Suhu kecerahan (K) <output id="brightness-min-value">Semua</output></span>
+                  <input id="brightness-min" type="range" min="0" max="0" step="1" value="0" aria-label="Minimal suhu kecerahan dalam kelvin" />
+                </label>
+                <button type="button" id="clear-intensity" class="text-button">Hapus filter intensitas</button>
+              </div>
+            </div>
             <label class="filter-select"
               ><i data-icon="satellite"></i
               ><select id="satellite" aria-label="Filter satelit">
@@ -224,6 +250,9 @@
                     <fieldset>
                       <legend>Layer tematik</legend>
                       <label><input type="checkbox" id="show-hotspots" checked />Titik panas</label>
+                      <label><input type="checkbox" id="show-heatmap" />Heatmap kepadatan</label>
+                      <label><input type="checkbox" id="show-vulnerability" checked />Zonasi kerawanan provinsi</label>
+                      <label><input type="checkbox" id="show-buffer" checked />Zona prioritas mitigasi (Buffer)</label>
                     </fieldset>
                   </div>
                 </div>
@@ -276,9 +305,14 @@
                 </div>
                 <div class="map-empty" id="map-empty" role="status" hidden></div>
               </div>
-              <div class="map-legend" aria-label="Legenda peta">
-                <strong>Legenda</strong><span><b class="point-key"></b>Titik panas</span
-                ><span><b class="cluster-key"></b>Klaster deteksi</span><span class="crs">WGS 84</span>
+              <div class="map-legend" aria-label="Legenda peta" style="flex-wrap:wrap;gap:0.65rem;">
+                <strong>Legenda</strong>
+                <span><b class="point-key"></b>Titik panas</span>
+                <span><b class="cluster-key"></b>Klaster deteksi</span>
+                <span><b class="heatmap-key"></b>Heatmap kepadatan</span>
+                <span><b style="display:inline-block;width:11px;height:11px;border-radius:3px;background:rgba(37,99,235,0.35);border:1.5px solid #1d4ed8;vertical-align:middle;margin-right:5px;"></b>Zona prioritas (&gt;87°C)</span>
+                <span><b style="display:inline-block;width:11px;height:11px;border-radius:2px;background:linear-gradient(90deg,#fef08a,#f97316,#dc2626);vertical-align:middle;margin-right:5px;"></b>Kerawanan provinsi</span>
+                <span class="crs">WGS 84</span>
               </div>
             </article>
             <div class="chart-stack">
@@ -379,6 +413,194 @@
             </div>
           </div>
         </section>
+
+        <section id="emisi-view" hidden aria-label="Data emisi CO2">
+          <section class="metrics" aria-label="Ringkasan emisi CO2">
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon orange"><i data-icon="flame"></i></span>
+                <h2>Total emisi CO₂</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="emisi-metric-total">—</strong><span>ton CO₂</span>
+              </div>
+            </article>
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon teal"><i data-icon="map-pin"></i></span>
+                <h2 id="emisi-metric-top-label">Provinsi tertinggi</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="emisi-metric-top-val">—</strong><span>ton CO₂</span>
+              </div>
+            </article>
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon blue"><i data-icon="activity"></i></span>
+                <h2>Rata-rata provinsi</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="emisi-metric-avg">—</strong><span>ton CO₂</span>
+              </div>
+            </article>
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon violet"><i data-icon="calendar-days"></i></span>
+                <h2>Periode data</h2>
+              </div>
+              <div class="metric-value period-value"><strong id="emisi-metric-period">2018–2026</strong></div>
+            </article>
+          </section>
+
+          <section class="filter-bar" aria-label="Filter data emisi" style="margin-top:1rem;">
+            <label class="search-field">
+              <i data-icon="search"></i>
+              <input id="emisi-search" type="search" placeholder="Cari provinsi..." aria-label="Cari provinsi" />
+            </label>
+            <div class="filter-fields">
+              <label class="filter-select">
+                <i data-icon="calendar-days"></i>
+                <select id="emisi-year" aria-label="Filter tahun emisi">
+                  <option value="">Semua tahun (2018–2026)</option>
+                </select>
+                <i data-icon="chevron-down"></i>
+              </label>
+              <button type="button" class="reset-button" id="emisi-reset" title="Reset filter emisi">
+                <i data-icon="rotate-ccw"></i><span>Reset</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="analysis-charts" style="margin-top:1rem;">
+            <article class="panel chart-card">
+              <header class="card-head">
+                <div>
+                  <h2>Tren emisi CO₂ nasional</h2>
+                  <p>Akumulasi emisi per tahun (2018–2026)</p>
+                </div>
+              </header>
+              <div id="emisi-trend-chart"></div>
+            </article>
+            <article class="panel chart-card">
+              <header class="card-head">
+                <div>
+                  <h2>10 Provinsi emisi tertinggi</h2>
+                  <p>Peringkat berdasarkan filter tahun aktif</p>
+                </div>
+              </header>
+              <div id="emisi-province-chart"></div>
+            </article>
+          </div>
+
+          <section class="panel records" style="margin-top:1rem;">
+            <header class="panel-heading records-heading">
+              <div>
+                <span class="title-icon"><i data-icon="table2"></i></span>
+                <h2>Tabel emisi CO₂ per provinsi</h2>
+                <span id="emisi-count" class="count-pill">—</span>
+              </div>
+            </header>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel emisi CO2 per provinsi">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Provinsi</th>
+                    <th style="text-align:right;">2018</th>
+                    <th style="text-align:right;">2019</th>
+                    <th style="text-align:right;">2020</th>
+                    <th style="text-align:right;">2021</th>
+                    <th style="text-align:right;">2022</th>
+                    <th style="text-align:right;">2023</th>
+                    <th style="text-align:right;">2024</th>
+                    <th style="text-align:right;">2025</th>
+                    <th style="text-align:right;">2026</th>
+                    <th style="text-align:right;">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="emisi-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="peraturan-view" hidden aria-label="Peraturan perundangan">
+          <section class="filter-bar" aria-label="Filter peraturan perundangan">
+            <label class="search-field">
+              <i data-icon="search"></i>
+              <input
+                id="reg-search"
+                type="search"
+                placeholder="Cari judul, nomor, atau tahun peraturan..."
+                aria-label="Cari peraturan perundangan"
+              />
+            </label>
+            <div class="filter-fields">
+              <label class="filter-select">
+                <i data-icon="sliders-horizontal"></i>
+                <select id="reg-category" aria-label="Filter kategori peraturan">
+                  <option value="">Semua kategori</option>
+                </select>
+                <i data-icon="chevron-down"></i>
+              </label>
+              <span id="reg-count" class="count-pill" style="align-self:center;">—</span>
+              <button type="button" class="reset-button" id="reg-reset" title="Reset filter peraturan">
+                <i data-icon="rotate-ccw"></i><span>Reset</span>
+              </button>
+            </div>
+          </section>
+
+          <div id="reg-list" style="display:flex;flex-direction:column;gap:0.85rem;margin-top:1rem;"></div>
+        </section>
+        <section id="peta-tematik-view" hidden aria-label="Peta tematik dan strategi mitigasi">
+          <article class="panel" style="padding:1.25rem;">
+            <header class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+              <div>
+                <span class="title-icon"><i data-icon="map"></i></span>
+                <h2>Peta Tematik Kerawanan Karhutla &amp; Zona Prioritas Mitigasi</h2>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a href="./Peta_Karhutla_Indonesia.png" target="_blank" rel="noopener" class="button secondary">
+                  <i data-icon="maximize2"></i>Buka ukuran penuh
+                </a>
+                <a href="./Peta_Karhutla_Indonesia.png" download="Peta_Tematik_Karhutla_Indonesia.png" class="button primary">
+                  <i data-icon="download"></i>Unduh PNG (300 DPI)
+                </a>
+              </div>
+            </header>
+
+            <figure style="margin:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;text-align:center;">
+              <img
+                src="./Peta_Karhutla_Indonesia.png"
+                alt="Peta Tematik Kerawanan Karhutla dan Zona Prioritas Mitigasi Indonesia"
+                style="width:100%;max-width:1120px;height:auto;border-radius:6px;box-shadow:0 4px 16px rgba(15,23,42,0.08);"
+              />
+              <figcaption style="margin-top:0.65rem;font-size:0.85rem;color:#475569;">
+                Hasil analisis spasial QGIS (Count Points in Polygon &amp; Buffer 16 km pada titik api ekstrem &gt;87°C) dengan sistem koordinat WGS 84.
+              </figcaption>
+            </figure>
+          </article>
+
+          <div class="guide" style="margin-top:1rem;">
+            <article class="panel guide-card">
+              <h2>1. Respon Cepat Zona Prioritas (Buffer 16 km)</h2>
+              <p>
+                Lingkaran zona prioritas dibentuk dari penyaringan titik panas bersuhu ekstrem (<strong>&gt;87°C</strong>). Wilayah ini menjadi fokus utama patroli terpadu Manggala Agni, pembuatan sekat bakar darurat, serta operasi <em>water bombing</em>.
+              </p>
+            </article>
+            <article class="panel guide-card">
+              <h2>2. Pemulihan Ekosistem Gambut (Zonasi Provinsi)</h2>
+              <p>
+                Provinsi dengan kategori kerawanan <strong>Tinggi hingga Sangat Tinggi</strong> (seperti Kalimantan Tengah, Kalimantan Barat, Sumatera Selatan, dan Papua Selatan) diprioritaskan untuk pembasahan lahan gambut (<em>rewetting</em>) dan pembangunan sekat kanal.
+              </p>
+            </article>
+            <article class="panel guide-card">
+              <h2>3. Pencegahan &amp; Penegakan Hukum</h2>
+              <p>
+                Implementasi kebijakan pembukaan lahan tanpa bakar (<em>zero burning policy</em>), pendampingan masyarakat peduli api, serta integrasi deteksi dini satelit VIIRS untuk mencegah meluasnya titik api.
+              </p>
+            </article>
+          </div>
+        </section>
         <section class="guide" id="panduan-view" hidden aria-label="Panduan pengguna">
           <article class="panel guide-card">
             <h2>Membaca peta</h2>
@@ -453,8 +675,8 @@
         </section>
         <footer class="footnote">
           <span
-            ><i data-icon="info"></i>Hotspot mengindikasikan anomali panas. Konfirmasi kebakaran memerlukan
-            verifikasi lapangan.</span
+            ><i data-icon="info"></i><span id="foot-note-text">Hotspot mengindikasikan anomali panas. Konfirmasi kebakaran memerlukan
+            verifikasi lapangan.</span></span
           ><span id="source-foot">Sumber pengamatan belum dimuat.</span>
         </footer>
       </main>

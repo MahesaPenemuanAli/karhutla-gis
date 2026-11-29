@@ -1,0 +1,27 @@
+{
+  "hotspots": {
+    "file": "sample-hotspots.csv",
+    "source": "NASA LANCE FIRMS",
+    "product": "VIIRS 375 m Collection 2 NRT",
+    "downloadedAt": "2026-11-15",
+    "periodUtc": {
+      "from": "2026-11-08",
+      "to": "2026-11-14"
+    },
+    "recordCount": 12822,
+    "platforms": {
+      "NOAA-20": 6294,
+      "NOAA-21": 6528
+    },
+    "recordUnit": "Satu deteksi piksel pada satu pengamatan satelit",
+    "crs": "WGS 84 (EPSG:4326)",
+    "sha256": "cbb7da2b706c0e943601654dc87ba72cbfcad40f8ad6b7672fc27fbc1c0795b7"
+  },
+  "provinceBoundaries": {
+    "file": "provinces.geojson",
+    "source": "Indonesia GeoJSON & TopoJSON Maps (38 Provinces), Deny Herianto dan kontributor",
+    "featureCount": 38,
+    "license": "CC BY 4.0",
+    "sha256": "97f23f738c7aa66836b971d76381c009a34c6aaefe9c982e85f060e678402027"
+  }
+}
