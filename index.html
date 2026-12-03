@@ -39,6 +39,7 @@
           <a href="#dataset" data-view="dataset"><i data-icon="database"></i><span>Dataset</span></a>
           <a href="#emisi" data-view="emisi"><i data-icon="flame"></i><span>Data emisi</span></a>
           <a href="#peta-tematik" data-view="peta-tematik"><i data-icon="map"></i><span>Peta tematik</span></a>
+          <a href="#kualitas" data-view="kualitas"><i data-icon="check"></i><span>Evaluasi kualitas</span></a>
         </nav>
         <div class="nav-caption second-caption">Informasi</div>
         <nav class="nav-list" aria-label="Informasi">
@@ -598,6 +599,137 @@
               <p>
                 Implementasi kebijakan pembukaan lahan tanpa bakar (<em>zero burning policy</em>), pendampingan masyarakat peduli api, serta integrasi deteksi dini satelit VIIRS untuk mencegah meluasnya titik api.
               </p>
+            </article>
+          </div>
+        </section>
+        <section id="kualitas-view" hidden aria-label="Evaluasi kualitas data dan hasil analisis">
+          <section class="metrics" aria-label="Ringkasan metrik kualitas data">
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon blue"><i data-icon="crosshair"></i></span>
+                <h2>Akurasi posisi (CE90)</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="q-metric-ce90">—</strong>
+              </div>
+              <div style="font-size:0.78rem;color:#64748b;margin-top:0.25rem;" id="q-metric-rmse">—</div>
+            </article>
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon orange"><i data-icon="chart-no-axes-column-increasing"></i></span>
+                <h2>Cohen's Kappa (κ)</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="q-metric-kappa">—</strong>
+              </div>
+              <div style="font-size:0.78rem;color:#64748b;margin-top:0.25rem;" id="q-metric-oa">—</div>
+            </article>
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon teal"><i data-icon="database"></i></span>
+                <h2>Kelengkapan data</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="q-metric-comp">—</strong>
+              </div>
+              <div style="font-size:0.78rem;color:#64748b;margin-top:0.25rem;" id="q-metric-dup">—</div>
+            </article>
+            <article class="metric">
+              <div class="metric-top">
+                <span class="metric-icon violet"><i data-icon="check"></i></span>
+                <h2>Skor audit 7 dimensi</h2>
+              </div>
+              <div class="metric-value">
+                <strong id="q-metric-score">—</strong><span>/ 100</span>
+              </div>
+              <div style="font-size:0.78rem;color:#64748b;margin-top:0.25rem;" id="q-metric-cat">—</div>
+            </article>
+          </section>
+
+          <div class="analysis-charts" style="margin-top:1rem;">
+            <article class="panel chart-card">
+              <header class="card-head">
+                <div>
+                  <h2>Peta sebaran error posisi (n = 60 titik berstrata)</h2>
+                  <p>Uji lintas-sensor NOAA-20 vs NOAA-21 di 27 provinsi · Hijau ≤150 m, Kuning 150–300 m, Merah &gt;300 m</p>
+                </div>
+              </header>
+              <div id="quality-map" style="height:340px;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;" aria-label="Peta sebaran error posisi"></div>
+            </article>
+            <article class="panel chart-card">
+              <header class="card-head">
+                <div>
+                  <h2>Plot residual posisi (Bias vs Error Acak)</h2>
+                  <p id="q-pos-summary">Memuat analisis residual...</p>
+                </div>
+              </header>
+              <div id="quality-residual-svg"></div>
+            </article>
+          </div>
+
+          <section class="panel records" style="margin-top:1rem;">
+            <header class="panel-heading records-heading">
+              <div>
+                <span class="title-icon"><i data-icon="table2"></i></span>
+                <h2>Matriks konfusi 3×3 — Akurasi klasifikasi (n = 120 poligon grid 0,1° × 0,1°)</h2>
+              </div>
+            </header>
+            <div class="table-scroll" id="quality-cm-table" tabindex="0" role="region" aria-label="Matriks konfusi 3 kali 3"></div>
+          </section>
+
+          <section class="panel records" style="margin-top:1rem;">
+            <header class="panel-heading records-heading">
+              <div>
+                <span class="title-icon"><i data-icon="check"></i></span>
+                <h2>Audit kualitas data berbobot (7 Dimensi)</h2>
+              </div>
+            </header>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel audit 7 dimensi">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Dimensi</th>
+                    <th style="text-align:right;">Bobot</th>
+                    <th style="text-align:right;">Skor</th>
+                    <th>Status</th>
+                    <th>Bukti &amp; Metrik Terukur</th>
+                  </tr>
+                </thead>
+                <tbody id="quality-audit-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel records" style="margin-top:1rem;">
+            <header class="panel-heading records-heading">
+              <div>
+                <span class="title-icon"><i data-icon="layers3"></i></span>
+                <h2>Pemeriksaan topologi &amp; konsistensi lintas-layer</h2>
+              </div>
+            </header>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel pemeriksaan topologi">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Berkas Dataset</th>
+                    <th>Jumlah Fitur/Baris</th>
+                    <th>Hasil Pemeriksaan</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="quality-topo-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="guide" style="margin-top:1rem;">
+            <article class="panel guide-card">
+              <h2>Keterbatasan (Limitations)</h2>
+              <ul id="quality-limitations" style="padding-left:1.15rem;display:flex;flex-direction:column;gap:0.45rem;"></ul>
+            </article>
+            <article class="panel guide-card">
+              <h2>Rekomendasi perbaikan kualitas data</h2>
+              <ol id="quality-recommendations" style="padding-left:1.15rem;display:flex;flex-direction:column;gap:0.45rem;"></ol>
             </article>
           </div>
         </section>

@@ -134,3 +134,32 @@ Untuk latihan sintetis, tambahkan `data_status` bernilai **DATA DEMO** pada seti
 | Dokumentasi dan publikasi · 15% | Sumber, metode, alur pengujian dan konfigurasi Pages tersedia. Penerbitan dan uji URL publik tersisa pada repositori tujuan |
 
 **Prioritas pengembangan.** Pertama, validasi sampel deteksi pesisir/perbatasan dengan batas resmi lebih rinci dan catat perubahan jumlah provinsi yang teridentifikasi. Kedua, ukur waktu impor dan interaksi pada ponsel sasaran sebelum menggunakan arsip tahunan yang jauh lebih besar. Ketiga, selesaikan uji URL publik dan aksesibilitas lintas browser. Semua impor saat ini memakai memori sesi browser. Untuk mereproduksi analisis, simpan CSV hasil filter, catat sumber dan periode UTC.
+
+
+## Proyek Tahap 2 — Evaluasi Kualitas Data & Hasil Analisis (Sub-CPMK 8)
+
+Evaluasi kualitas data spasial telah diintegrasikan langsung pada halaman **Evaluasi kualitas** (`#kualitas`) di aplikasi WebGIS ini serta didokumentasikan pada `data/quality-report.json` dan `data/metadata_kualitas.json`.
+
+### Ringkasan Hasil Uji Kualitas
+
+| Dimensi / Metrik | Metode & Sampel | Hasil Terukur | Ambang / Status |
+|---|---|---|---|
+| Akurasi Posisi (`RMSE` & `CE90`) | 60 titik uji berstrata lintas-sensor (NOAA-20 vs NOAA-21) di 27 provinsi | `RMSE_x = 160,92 m`, `RMSE_y = 162,32 m`, `RMSE_2D = 228,56 m`, **`CE90 = 346,84 m`** | **Lulus** (`< 500 m` toleransi skala 1:1.000.000 & `< 375 m` piksel VIIRS) |
+| Pola Error (Bias vs Acak) | Rasio `|mean| / RMSE` pada 60 titik uji | `mean_dx = -38,08 m` (0,237), `mean_dy = +33,03 m` (0,204) | **Error Acak Dominan** (tidak ada bias datum sistematis) |
+| Akurasi Klasifikasi (3×3) | 120 poligon grid spasial berstrata (`0,1° × 0,1°`, 40 per kelas referensi FRP) | **`OA = 74,17%`**, **`Kappa = 0,6125`** (PA: 87,5% / 72,5% / 62,5%; UA: 79,5% / 60,4% / 89,3%) | **Substantial** (Landis & Koch); perlu indeks komposit FRP untuk target `OA ≥ 85%`, `κ ≥ 0,80` |
+| Kelengkapan & Keunikan | Audit 17 kolom pada 12.822 baris `sample-hotspots.csv` | **100%** terisi, **0** duplikat identik/kunci | **Sangat Baik** (`≥ 95%`) |
+| Topologi & Konsistensi | Uji Shapely validitas & overlap 3 GeoJSON + konsistensi `emisiCO2.csv` | `kerawanan_provinsi.geojson`: 0 error & 38/38 cocok; `provinces.geojson`: 2 *self-intersection* (Papua Barat, Maluku); `zona_buffer_prioritas.geojson`: 47 anomali join atribut | **Perlu Perbaikan Minor** (Fix Geometries & sinkronisasi atribut) |
+| Audit 7 Dimensi Berbobot | Bobot Akurasi 25%, Kelengkapan 20%, Konsistensi 15%, Validitas 15%, Presisi 10%, Ketepatan Waktu 10%, Keunikan 5% | **Skor Akhir: 88,9 / 100** | **Sangat Baik** (Layak dianalisis & dipublikasikan dengan catatan keterbatasan) |
+
+### Checklist Proyek Tahap 2 (10 / 10 Selesai)
+
+- [x] 1. Kriteria & toleransi kualitas 7 dimensi ditetapkan (`data/metadata_kualitas.json`).
+- [x] 2. Sampling uji berstrata dirancang (60 titik posisi lintas 27 provinsi + 120 poligon grid klasifikasi).
+- [x] 3. Referensi *ground truth* / lintas-sensor NOAA-20 vs NOAA-21 dan intensitas radiatif FRP dikumpulkan.
+- [x] 4. `RMSE_x`, `RMSE_y`, `RMSE_2D`, dan `CE90` dihitung dan dibandingkan terhadap toleransi skala 1:1.000.000.
+- [x] 5. Matriks konfusi 3×3 (`OA`, `PA`, `UA`, `Pe`, `Cohen's Kappa`) dihitung dan diinterpretasikan.
+- [x] 6. *Completeness* (100%), keunikan (0 duplikat), dan konsistensi topologi diukur.
+- [x] 7. Pola error (bias sistematis vs error acak) dianalisis melalui plot residual `(dx, dy)`.
+- [x] 8. Hasil divisualisasikan pada menu **Evaluasi kualitas** (peta sebaran error Leaflet, plot residual SVG, tabel matriks konfusi, tabel audit 7 dimensi).
+- [x] 9. Keterbatasan (*Limitations*) dan rekomendasi perbaikan didokumentasikan pada web & laporan PDF.
+- [x] 10. Dokumentasi README, `metadata_kualitas.json`, dan paket siap publikasi GitHub Pages tersedia.

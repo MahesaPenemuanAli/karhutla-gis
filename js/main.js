@@ -11,6 +11,7 @@ import {
 import { createHotspotMap } from './map.js';
 import { initEmissions } from './emissions.js';
 import { initRegulations } from './regulations.js';
+import { initQuality } from './quality.js';
 import {
   byId,
   installIcons,
@@ -45,6 +46,11 @@ const views = {
     'Data emisi',
     'Data emisi CO₂',
     'Pantau estimasi emisi karbon dioksida (CO₂) karhutla per provinsi tahun 2018–2026.',
+  ],
+  kualitas: [
+    'Evaluasi kualitas',
+    'Evaluasi kualitas data & hasil analisis',
+    'Proyek Tahap 2 (Sub-CPMK 8): uji akurasi posisi (RMSE/CE90), matriks konfusi (OA/Kappa), topologi, dan audit 7 dimensi.',
   ],
   'peta-tematik': [
     'Peta tematik',
@@ -379,7 +385,7 @@ function navigate() {
     else link.removeAttribute('aria-current');
   });
   for (const id of ['metrics', 'filters', 'heading-actions'])
-    byId(id).hidden = view === 'panduan' || view === 'emisi' || view === 'peraturan' || view === 'peta-tematik';
+    byId(id).hidden = view === 'panduan' || view === 'emisi' || view === 'peraturan' || view === 'peta-tematik' || view === 'kualitas';
   byId('records').hidden = view !== 'dashboard' && view !== 'dataset';
   byId('all-records').hidden = view === 'dataset';
   setNav(false);
@@ -394,6 +400,11 @@ function navigate() {
     byId('foot-note-text').textContent =
       'Peta tematik disusun menggunakan QGIS melalui analisis kepadatan titik panas dan buffer radius 16 km titik api ekstrem (>87°C).';
     byId('source-foot').textContent = 'Sumber data: NASA FIRMS, KLHK, & BIG (2026)';
+  } else if (view === 'kualitas') {
+    void mapReady.then(() => initQuality());
+    byId('foot-note-text').textContent =
+      'Evaluasi kualitas data disusun berdasarkan uji lintas-sensor (n=60), matriks konfusi 3×3 (n=120), dan audit 7 dimensi.';
+    byId('source-foot').textContent = 'Metadata kualitas: data/metadata_kualitas.json · Sub-CPMK 8';
   } else if (view === 'peraturan') {
     initRegulations();
     byId('foot-note-text').textContent =

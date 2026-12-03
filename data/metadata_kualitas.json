@@ -1,0 +1,27 @@
+{
+  "standard": "ISO 19157 Spatial Data Quality (Ringkas) · Sub-CPMK 8",
+  "evaluatedAt": "2026-12-03",
+  "dataset": "KARHUTLA GIS Indonesia (NASA FIRMS VIIRS 375m, 8–14 Nov 2026 UTC)",
+  "weightedQualityScore": 88.9,
+  "qualityCategory": "Sangat Baik",
+  "positionalAccuracy": {
+    "sampleSize": 60,
+    "rmseX_m": 160.92,
+    "rmseY_m": 162.32,
+    "rmse2D_m": 228.56,
+    "ce90_m": 346.84,
+    "scaleTolerance_m": 500.0,
+    "status": "Lulus (CE90 < 500 m)"
+  },
+  "thematicClassificationAccuracy": {
+    "sampleSize": 120,
+    "overallAccuracy_pct": 74.17,
+    "cohensKappa": 0.6125,
+    "landisKochCategory": "Substantial",
+    "status": "Memadai (perlu peningkatan bobot FRP untuk target Kappa >= 0,80)"
+  },
+  "completeness_pct": 100.0,
+  "uniqueness_duplicates": 0,
+  "topologyErrors_provinces": 2,
+  "topologyErrors_kerawanan": 0
+}
